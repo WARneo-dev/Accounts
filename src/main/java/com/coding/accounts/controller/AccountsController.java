@@ -2,6 +2,7 @@ package com.coding.accounts.controller;
 
 
 import com.coding.accounts.constants.AccountsConstants;
+import com.coding.accounts.dto.AccountsContactInfoDto;
 import com.coding.accounts.dto.CustomerDto;
 import com.coding.accounts.dto.ErrorResponseDto;
 import com.coding.accounts.dto.ResponseDto;
@@ -14,7 +15,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,11 +30,23 @@ import org.springframework.web.bind.annotation.*;
 )
 @RestController
 @RequestMapping(path = "/api/v1/accounts",produces = MediaType.APPLICATION_JSON_VALUE)
-@AllArgsConstructor
 @Validated
 public class AccountsController {
 
     private final IAccountsService accountsService;
+
+    @Value("${build.version}")
+    private String buildVersion;
+
+    private final AccountsContactInfoDto accountsContactInfoDto;
+
+    private final Environment environment;
+
+    public AccountsController(IAccountsService accountsService, com.coding.accounts.dto.AccountsContactInfoDto accountsContactInfoDto, Environment environment){
+        this.accountsService = accountsService;
+        this.accountsContactInfoDto = accountsContactInfoDto;
+        this.environment = environment;
+    }
 
     @Operation(summary = "Create a new account",
             description = "Create a new account in the system"
@@ -107,5 +121,49 @@ public class AccountsController {
         }else{
             return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED).body(new ResponseDto(AccountsConstants.STATUS_417,AccountsConstants.MESSAGE_417_DELETE));
         }
+    }
+
+
+    @Operation(summary = "Get account build version details",
+            description = "Get account build version details from the system"
+    )
+    @ApiResponses({
+            @ApiResponse (responseCode = "200", description = "Account build version details retrieved successfully"),
+            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+                    schema = @Schema(implementation = ErrorResponseDto.class)
+            ))
+    })
+    @GetMapping("/version")
+    public ResponseEntity<String> getAccountVersion() {
+        return ResponseEntity.ok(buildVersion);
+    }
+
+
+    @Operation(summary = "Get account java version details",
+            description = "Get account java version details from the system"
+    )
+    @ApiResponses({
+            @ApiResponse (responseCode = "200", description = "Account java version details retrieved successfully"),
+            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+                    schema = @Schema(implementation = ErrorResponseDto.class)
+            ))
+    })
+    @GetMapping("/java-version")
+    public ResponseEntity<String> getJavaVersion() {
+        return ResponseEntity.ok(environment.getProperty("JAVA_HOME"));
+    }
+
+    @Operation(summary = "Get account contact info details",
+            description = "Get account contact info details from the system"
+    )
+    @ApiResponses({
+            @ApiResponse (responseCode = "200", description = "Account contact info details retrieved successfully"),
+            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+                    schema = @Schema(implementation = ErrorResponseDto.class)
+            ))
+    })
+    @GetMapping("/contact-info")
+    public ResponseEntity<AccountsContactInfoDto> getContactInfo() {
+        return ResponseEntity.ok(accountsContactInfoDto);
     }
 }

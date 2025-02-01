@@ -1,6 +1,8 @@
 spring:
   application:
     name: accounts
+  config:
+    import: optional:configserver:http://localhost:9092/
 
   datasource:
     url: jdbc:mysql://localhost:3306/accountsdb
@@ -13,5 +15,10 @@ spring:
     hibernate:
       ddl-auto: update
 
+  profiles:
+    active: qa
+
 server:
     port: 9090
+
+
