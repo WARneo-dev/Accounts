@@ -11,10 +11,31 @@ spring:
     password: guest
 
   profiles:
-    active: qa
+    active: default
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    fetchRegistry: true
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: http://localhost:9093/eureka/
 
 management:
   endpoints:
     web:
       exposure:
         include: "*"
+  info:
+    env:
+      enabled: true
+  endpoint:
+    shutdown:
+      access: unrestricted
+
+info:
+  app:
+    name: "accounts"
+    description: "Coding Bank Accounts Applications"
+    version: 1.0.0
