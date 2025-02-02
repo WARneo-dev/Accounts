@@ -11,7 +11,7 @@ spring:
     password: guest
 
   profiles:
-    active: default
+    active: qa
 
 management:
   endpoints:
