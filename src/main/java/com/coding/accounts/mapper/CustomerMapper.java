@@ -1,5 +1,6 @@
 package com.coding.accounts.mapper;
 
+import com.coding.accounts.dto.CustomerDetailsDto;
 import com.coding.accounts.dto.CustomerDto;
 import com.coding.accounts.entity.Customer;
 
@@ -24,6 +25,27 @@ public class CustomerMapper {
 
         // Return the populated CustomerDto object
         return customerDto;
+    }
+
+    /**
+     * Maps a {@link Customer} object to a {@link CustomerDetailsDto} object.
+     *
+     * @param customer the {@link Customer} object to be mapped
+     * @param customerDetailsDto the {@link CustomerDetailsDto} object to be populated
+     * @return the populated {@link CustomerDetailsDto} object
+     */
+    public static CustomerDetailsDto mapToCustomerDetailsDto(Customer customer, CustomerDetailsDto customerDetailsDto) {
+        // Set the name
+        customerDetailsDto.setName(customer.getName());
+
+        // Set the email
+        customerDetailsDto.setEmail(customer.getEmail());
+
+        // Set the mobile number
+        customerDetailsDto.setMobileNumber(customer.getMobileNumber());
+
+        // Return the populated CustomerDto object
+        return customerDetailsDto;
     }
 
     /**
