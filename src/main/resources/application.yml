@@ -33,3 +33,9 @@ info:
     name: "accounts"
     description: "Coding Bank Accounts Applications"
     version: 1.0.0
+
+logging:
+  level:
+    com:
+      coding:
+        accounts: DEBUG
