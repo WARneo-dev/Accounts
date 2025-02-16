@@ -7,6 +7,8 @@ import com.coding.accounts.dto.CustomerDto;
 import com.coding.accounts.dto.ErrorResponseDto;
 import com.coding.accounts.dto.ResponseDto;
 import com.coding.accounts.service.IAccountsService;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import io.github.resilience4j.retry.annotation.Retry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,6 +17,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
@@ -22,6 +26,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.concurrent.TimeoutException;
 
 
 @Tag(
@@ -32,6 +38,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(path = "/api/v1/accounts",produces = MediaType.APPLICATION_JSON_VALUE)
 @Validated
 public class AccountsController {
+
+    private static final Logger logger = LoggerFactory.getLogger(AccountsController.class);
 
     private final IAccountsService accountsService;
 
@@ -133,9 +141,18 @@ public class AccountsController {
                     schema = @Schema(implementation = ErrorResponseDto.class)
             ))
     })
+    @Retry(name = "getAccountVersion",fallbackMethod = "getAccountVersionFallback")
     @GetMapping("/version")
-    public ResponseEntity<String> getAccountVersion() {
-        return ResponseEntity.ok(buildVersion);
+    public ResponseEntity<String> getAccountVersion() throws TimeoutException {
+        logger.debug("getAccountVersion method invoked");
+//        throw new NullPointerException("Null pointer exception");
+        throw new TimeoutException();
+//        return ResponseEntity.ok(buildVersion);
+    }
+
+    public ResponseEntity<String> getAccountVersionFallback(Throwable t) {
+        logger.debug("getAccountVersionFallback method invoked");
+        return ResponseEntity.ok("9.0");
     }
 
 
@@ -148,9 +165,14 @@ public class AccountsController {
                     schema = @Schema(implementation = ErrorResponseDto.class)
             ))
     })
+    @RateLimiter(name = "getJavaVersion",fallbackMethod = "getJavaVersionFallback")
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
         return ResponseEntity.ok(environment.getProperty("JAVA_HOME"));
+    }
+
+    public ResponseEntity<String> getJavaVersionFallback(Throwable t) {
+        return ResponseEntity.ok("java 8");
     }
 
     @Operation(summary = "Get account contact info details",
