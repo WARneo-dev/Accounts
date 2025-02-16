@@ -3,9 +3,14 @@ spring:
     name: accounts
   config:
     import: optional:configserver:http://localhost:9092/
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
 
   profiles:
     active: default
+
 
 eureka:
   instance:
@@ -15,6 +20,7 @@ eureka:
     registerWithEureka: true
     serviceUrl:
       defaultZone: http://localhost:9093/eureka/
+
 
 management:
   endpoints:
@@ -36,8 +42,6 @@ management:
       probes:
         enabled: true
 
-
-
 info:
   app:
     name: "accounts"
@@ -49,3 +53,12 @@ logging:
     com:
       coding:
         accounts: DEBUG
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        permittedNumberOfCallsInHalfOpenState: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000

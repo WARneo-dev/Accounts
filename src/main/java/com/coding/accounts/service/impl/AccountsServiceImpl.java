@@ -1,4 +1,4 @@
-package com.coding.accounts.service;
+package com.coding.accounts.service.impl;
 
 import com.coding.accounts.constants.AccountsConstants;
 import com.coding.accounts.dto.AccountsDto;
@@ -11,10 +11,10 @@ import com.coding.accounts.mapper.AccountsMapper;
 import com.coding.accounts.mapper.CustomerMapper;
 import com.coding.accounts.repository.AccountsRepository;
 import com.coding.accounts.repository.CustomerRepository;
+import com.coding.accounts.service.IAccountsService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Random;
 

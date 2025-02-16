@@ -1,16 +1,13 @@
-package com.coding.accounts.service;
+package com.coding.accounts.service.client;
 
-import com.coding.accounts.dto.CardsDto;
 import com.coding.accounts.dto.LoansDto;
-import jakarta.validation.constraints.Pattern;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient("loans")
+@FeignClient(name = "loans",fallback = LoansFallback.class)
 public interface LoansFeignClient {
 
     @GetMapping(value = "/api/fetch",consumes = "application/json")
