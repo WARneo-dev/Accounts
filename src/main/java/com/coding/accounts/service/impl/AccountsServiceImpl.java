@@ -2,6 +2,7 @@ package com.coding.accounts.service.impl;
 
 import com.coding.accounts.constants.AccountsConstants;
 import com.coding.accounts.dto.AccountsDto;
+import com.coding.accounts.dto.AccountsMsgDto;
 import com.coding.accounts.dto.CustomerDto;
 import com.coding.accounts.entity.Accounts;
 import com.coding.accounts.entity.Customer;
@@ -13,6 +14,9 @@ import com.coding.accounts.repository.AccountsRepository;
 import com.coding.accounts.repository.CustomerRepository;
 import com.coding.accounts.service.IAccountsService;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -22,9 +26,11 @@ import java.util.Random;
 @AllArgsConstructor
 public class AccountsServiceImpl implements IAccountsService {
 
+    private static final Logger logger = LoggerFactory.getLogger(AccountsServiceImpl.class);
+
     private final AccountsRepository accountsRepository;
     private final CustomerRepository customerRepository;
-
+    private final StreamBridge streamBridge;
 
     /**
      * Create a new account in the system.
@@ -46,10 +52,18 @@ public class AccountsServiceImpl implements IAccountsService {
 
         // Save the customer to the database
         Customer saveCustomer = customerRepository.save(customer);
-        // Create a new account for the customer
-        Accounts newAccount = createNewAccount(saveCustomer);
+
         // Save the new account to the database
-        accountsRepository.save(newAccount);
+        Accounts saveAccounts = accountsRepository.save(createNewAccount(saveCustomer));
+
+        sendCommunication(saveAccounts, saveCustomer);
+    }
+
+    private void sendCommunication(Accounts accounts, Customer customer) {
+        var accountsMsgDto = new AccountsMsgDto(accounts.getAccountNo(), customer.getName(), customer.getEmail(), customer.getMobileNumber());
+        logger.info("Sending communication request for Details {}", accountsMsgDto);
+        var result = streamBridge.send("sendCommunication-out-0", accountsMsgDto);
+        logger.info("Result is {}", result);
 
     }
 

@@ -88,6 +88,17 @@
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-config</artifactId>
 		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-stream</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-stream-binder-rabbit</artifactId>
+		</dependency>
+
 	</dependencies>
 
 	<dependencyManagement>
@@ -121,7 +132,7 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
 					<image>
-						<name>vivek187/${project.artifactId}:v5</name>
+						<name>vivek187/${project.artifactId}:v6</name>
 					</image>
 					<excludes>
 						<exclude>
