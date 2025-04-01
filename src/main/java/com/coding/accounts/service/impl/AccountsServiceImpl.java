@@ -175,4 +175,17 @@ public class AccountsServiceImpl implements IAccountsService {
 
         return true;
     }
+
+    @Override
+    public boolean updateCommunicationStatus(Long accountNo) {
+        boolean isUpdated = false;
+        if(accountNo!=null){
+            Accounts accounts = accountsRepository.findById(accountNo)
+                    .orElseThrow(() -> new ResourceNotFoundException("Accounts", "accountNo", accountNo.toString()));
+            accounts.setCommunicationSw(true);
+            accountsRepository.save(accounts);
+            isUpdated = true;
+        }
+        return isUpdated;
+    }
 }

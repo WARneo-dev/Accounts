@@ -21,5 +21,21 @@ public interface IAccountsService {
 
     boolean updateAccount(CustomerDto customerDto);
 
+    /**
+     * Deletes the account associated with the given mobile number.
+     * <p>
+     * If the account is not found, a ResourceNotFoundException is thrown.
+     *
+     * @param mobileNumber the mobile number of the account to delete
+     * @return true if the account was successfully deleted, false otherwise
+     */
     boolean deleteAccount(String mobileNumber);
+
+    /**
+     * Updates the communication status for a given account number.
+     *
+     * @param accountNo the account number to update the communication status for
+     * @return true if the communication status update was successful, false otherwise
+     */
+    boolean updateCommunicationStatus(Long accountNo);
 }
