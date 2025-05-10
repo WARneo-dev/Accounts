@@ -50,7 +50,7 @@ public class AccountsController {
 
     private final Environment environment;
 
-    public AccountsController(IAccountsService accountsService, com.coding.accounts.dto.AccountsContactInfoDto accountsContactInfoDto, Environment environment){
+    public AccountsController(IAccountsService accountsService, AccountsContactInfoDto accountsContactInfoDto, Environment environment){
         this.accountsService = accountsService;
         this.accountsContactInfoDto = accountsContactInfoDto;
         this.environment = environment;
