@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
@@ -26,8 +25,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.concurrent.TimeoutException;
 
 
 @Tag(
@@ -59,12 +56,10 @@ public class AccountsController {
     @Operation(summary = "Create a new account",
             description = "Create a new account in the system"
     )
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Account created successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
+    @ApiResponse(responseCode = "201", description = "Account created successfully")
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
     @PostMapping("/create")
     public ResponseEntity<ResponseDto>  createAccount(@Valid @RequestBody CustomerDto customerDto) {
         accountsService.createAccount(customerDto);
@@ -75,12 +70,11 @@ public class AccountsController {
     @Operation(summary = "Get account details",
             description = "Get account details from the system"
     )
-    @ApiResponses({
-            @ApiResponse (responseCode = "200", description = "Account details retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
+
+    @ApiResponse (responseCode = "200", description = "Account details retrieved successfully")
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
     @GetMapping("/details")
     public ResponseEntity<CustomerDto> getAccountsDetails(@RequestParam @Pattern(regexp = "^\\d{10}$"
             , message = "Mobile number should be 10 digits") String mobileNumber) {
@@ -92,14 +86,12 @@ public class AccountsController {
     @Operation(summary = "Update account details",
             description = "Update account details in the system"
     )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Account details updated successfully"),
-            @ApiResponse(responseCode = "417", description = "Update operation failed. Please try again."),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
 
+    @ApiResponse(responseCode = "200", description = "Account details updated successfully")
+    @ApiResponse(responseCode = "417", description = "Update operation failed. Please try again.")
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
     @PutMapping("/update")
     public ResponseEntity<ResponseDto> updateAccountDetails(@Valid @RequestBody CustomerDto customerDto) {
         boolean isUpdated = accountsService.updateAccount(customerDto);
@@ -113,13 +105,12 @@ public class AccountsController {
     @Operation(summary = "Delete account details",
             description = "Delete account details from the system"
     )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Account details deleted successfully"),
-            @ApiResponse(responseCode = "417", description = "Delete operation failed. Please try again"),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
+
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
+    @ApiResponse(responseCode = "417", description = "Delete operation failed. Please try again")
+    @ApiResponse(responseCode = "200", description = "Account details deleted successfully")
     @DeleteMapping("/delete")
     public ResponseEntity<ResponseDto> deleteAccountsDetails(@RequestParam @Pattern(regexp = "^\\d{10}$"
             , message = "Mobile number should be 10 digits") String mobileNumber) {
@@ -135,22 +126,19 @@ public class AccountsController {
     @Operation(summary = "Get account build version details",
             description = "Get account build version details from the system"
     )
-    @ApiResponses({
-            @ApiResponse (responseCode = "200", description = "Account build version details retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
+    @ApiResponse (responseCode = "200", description = "Account build version details retrieved successfully")
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
     @Retry(name = "getAccountVersion",fallbackMethod = "getAccountVersionFallback")
     @GetMapping("/version")
-    public ResponseEntity<String> getAccountVersion() throws TimeoutException {
+    public ResponseEntity<String> getAccountVersion(){
         logger.debug("getAccountVersion method invoked");
-//        throw new NullPointerException("Null pointer exception");
-        throw new TimeoutException();
+        throw new NullPointerException("Null pointer exception");
 //        return ResponseEntity.ok(buildVersion);
     }
 
-    public ResponseEntity<String> getAccountVersionFallback(Throwable t) {
+    public ResponseEntity<String> getAccountVersionFallback() {
         logger.debug("getAccountVersionFallback method invoked");
         return ResponseEntity.ok("9.0");
     }
@@ -159,31 +147,27 @@ public class AccountsController {
     @Operation(summary = "Get account java version details",
             description = "Get account java version details from the system"
     )
-    @ApiResponses({
-            @ApiResponse (responseCode = "200", description = "Account java version details retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
+    @ApiResponse (responseCode = "200", description = "Account java version details retrieved successfully")
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
     @RateLimiter(name = "getJavaVersion",fallbackMethod = "getJavaVersionFallback")
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
         return ResponseEntity.ok(environment.getProperty("JAVA_HOME"));
     }
 
-    public ResponseEntity<String> getJavaVersionFallback(Throwable t) {
+    public ResponseEntity<String> getJavaVersionFallback() {
         return ResponseEntity.ok("java 8");
     }
 
     @Operation(summary = "Get account contact info details",
             description = "Get account contact info details from the system"
     )
-    @ApiResponses({
-            @ApiResponse (responseCode = "200", description = "Account contact info details retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
-                    schema = @Schema(implementation = ErrorResponseDto.class)
-            ))
-    })
+    @ApiResponse (responseCode = "200", description = "Account contact info details retrieved successfully")
+    @ApiResponse(responseCode = "500", description = "Internal server error.",content = @Content(
+            schema = @Schema(implementation = ErrorResponseDto.class)
+    ))
     @GetMapping("/contact-info")
     public ResponseEntity<AccountsContactInfoDto> getContactInfo() {
 
