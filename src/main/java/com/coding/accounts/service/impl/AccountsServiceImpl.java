@@ -16,7 +16,7 @@ import com.coding.accounts.service.IAccountsService;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cloud.stream.function.StreamBridge;
+//import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -30,7 +30,7 @@ public class AccountsServiceImpl implements IAccountsService {
 
     private final AccountsRepository accountsRepository;
     private final CustomerRepository customerRepository;
-    private final StreamBridge streamBridge;
+//    private final StreamBridge streamBridge;
 
     /**
      * Create a new account in the system.
@@ -62,8 +62,8 @@ public class AccountsServiceImpl implements IAccountsService {
     private void sendCommunication(Accounts accounts, Customer customer) {
         var accountsMsgDto = new AccountsMsgDto(accounts.getAccountNo(), customer.getName(), customer.getEmail(), customer.getMobileNumber());
         logger.info("Sending communication request for Details {}", accountsMsgDto);
-        var result = streamBridge.send("sendCommunication-out-0", accountsMsgDto);
-        logger.info("Result is {}", result);
+//        var result = streamBridge.send("sendCommunication-out-0", accountsMsgDto);
+//        logger.info("Result is {}", result);
 
     }
 

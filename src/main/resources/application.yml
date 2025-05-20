@@ -14,18 +14,18 @@ spring:
     function:
       definition: updateCommunication
 
-    stream:
-      bindings:
-        updateCommunication-in-0:
-          destination: communication-sent
-          group: ${spring.application.name}
-        sendCommunication-out-0:
-          destination: send-communication
-
-      kafka:
-        binder:
-          brokers:
-            - localhost:9098
+#    stream:
+#      bindings:
+#        updateCommunication-in-0:
+#          destination: communication-sent
+#          group: ${spring.application.name}
+#        sendCommunication-out-0:
+#          destination: send-communication
+#
+#      kafka:
+#        binder:
+#          brokers:
+#            - localhost:9098
 
   profiles:
     active: default
